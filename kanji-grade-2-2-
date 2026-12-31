@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>小学2年生 漢字クイズ160問</title>
+
+<style>
+body{
+ font-family:system-ui,sans-serif;
+ background:#eef7ff;
+ color:#24384b;
+ margin:0;
+}
+
+main{
+ max-width:650px;
+ margin:20px auto;
+ padding:15px;
+}
+
+h1{
+ text-align:center;
+ font-size:25px;
+}
+
+.card{
+ background:white;
+ border-radius:20px;
+ padding:22px;
+ box-shadow:0 5px 20px #0001;
+}
+
+#question{
+ font-size:clamp(25px,6vw,38px);
+ line-height:2;
+ min-height:140px;
+ overflow-wrap:anywhere;
+}
+
+.target{
+ color:#d65a00;
+ font-weight:bold;
+}
+
+#answer{
+ font-size:34px;
+ color:#07834a;
+ font-weight:bold;
+ min-height:75px;
+}
+
+button{
+ background:#1871cf;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:14px;
+ margin:5px 3px;
+ font-size:17px;
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.4;
+}
+
+select{
+ padding:10px;
+ font-size:16px;
+ border-radius:8px;
+}
+
+progress{
+ width:100%;
+ height:15px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>🌸 2ねんせいの かんじクイズ</h1>
+
+<p>かっこ（ ）の なかの ことばを かんじに しよう！</p>
+
+<div class="card">
+
+<label>
+ならびかた：
+<select id="mode">
+<option value="normal">じゅんばん</option>
+<option value="random">シャッフル</option>
+</select>
+</label>
+
+<p id="count">1 / 160 もん</p>
+
+<progress id="progress" max="160" value="1"></progress>
+
+<div id="question"></div>
+
+<div id="answer" aria-live="polite"></div>
+
+<button id="show">こたえを みる</button>
+<button id="next">つぎへ →</button>
+<button id="prev">← まえ</button>
+<button id="reset">はじめから</button>
+
+</div>
+</main>
+
+<script>
+
+const raw = `
+引|ひ|ひもをひっぱる
+羽|はね|とりのはね
+雲|くも|しろいくもがうかぶ
+園|えん|どうぶつえんにいく
+遠|とお|とおくのやま
+何|なに|なにをたべる
+科|か|りかのじかん
+夏|なつ|なつにうみへいく
+家|いえ|いえにかえる
+歌|うた|うたをうたう
+画|が|えいがをみる
+回|まわ|こまがまわる
+会|あ|ともだちにあう
+海|うみ|うみでおよぐ
+絵|え|えをかく
+外|そと|そとであそぶ
+角|かど|かどをまがる
+楽|たの|たのしくあそぶ
+活|かつ|せいかつをまなぶ
+間|あいだ|ふたりのあいだ
+丸|まる|まるいボール
+岩|いわ|おおきないわ
+顔|かお|かおをあらう
+汽|き|きしゃがはしる
+記|き|にっきをかく
+帰|かえ|いえにかえる
+弓|ゆみ|ゆみをひく
+牛|うし|うしがくさをたべる
+魚|さかな|さかながおよぐ
+京|きょう|とうきょうにいく
+強|つよ|つよいかぜ
+教|おし|せんせいがおしえる
+近|ちか|ちかくのこうえん
+兄|あに|あにとあそぶ
+形|かたち|ほしのかたち
+計|けい|とけいをみる
+元|げん|げんきにあそぶ
+言|い|ありがとうという
+原|はら|くさはらをあるく
+戸|と|とをしめる
+古|ふる|ふるいほん
+午|ご|ごぜんにおきる
+後|あと|あとであそぶ
+語|ご|にほんごをはなす
+工|こう|こうじがすすむ
+公|こう|こうえんであそぶ
+広|ひろ|ひろいへや
+交|こう|こうさてんをわたる
+光|ひかり|ひかりがさす
+考|かんが|よくかんがえる
+行|い|がっこうへいく
+高|たか|たかいやま
+黄|き|きいろいはな
+合|あ|ちからをあわせる
+谷|たに|たにをながれるかわ
+国|くに|くにのなまえ
+黒|くろ|くろいねこ
+今|いま|いまからはじめる
+才|さい|はっさいになる
+細|ほそ|ほそいみち
+作|つく|おかしをつくる
+算|さん|さんすうをべんきょうする
+止|と|くるまがとまる
+市|し|しやくしょにいく
+矢|や|やをはなつ
+姉|あね|あねとあるく
+思|おも|そうおもう
+紙|かみ|かみにえをかく
+寺|てら|てらへいく
+自|じ|じぶんでやる
+時|じ|さんじになる
+室|しつ|きょうしつにはいる
+社|しゃ|じんじゃにいく
+弱|よわ|よわいかぜ
+首|くび|くびをまわす
+秋|あき|あきにどんぐりをひろう
+週|しゅう|らいしゅうにあう
+春|はる|はるにさくらがさく
+書|か|てがみをかく
+少|すく|みずがすくない
+場|ば|ひろばであそぶ
+色|いろ|あかいいろ
+食|た|ごはんをたべる
+心|こころ|やさしいこころ
+新|あたら|あたらしいくつ
+親|おや|おやとこがあそぶ
+図|ず|ちずをみる
+数|かず|かずをかぞえる
+西|にし|にしへすすむ
+声|こえ|おおきなこえ
+星|ほし|ほしがひかる
+晴|は|そらがはれる
+切|き|かみをきる
+雪|ゆき|ゆきがふる
+船|ふね|ふねにのる
+線|せん|せんをひく
+前|まえ|まえをむく
+組|くみ|いちくみになる
+走|はし|はしるのがすき
+多|おお|おおくのひと
+太|ふと|ふといき
+体|からだ|からだをうごかす
+台|だい|いちだいのくるま
+地|ち|ちずをみる
+池|いけ|いけにさかながいる
+知|し|なまえをしる
+茶|ちゃ|おちゃをのむ
+昼|ひる|ひるごはんをたべる
+長|なが|ながいみち
+鳥|とり|とりがとぶ
+朝|あさ|あさごはんをたべる
+直|なお|こわれたものをなおす
+通|とお|みちをとおる
+弟|おとうと|おとうととあそぶ
+店|みせ|みせでかいものをする
+点|てん|ひゃくてんをとる
+電|でん|でんしゃにのる
+刀|かたな|かたなをみる
+冬|ふゆ|ふゆにゆきがふる
+当|あ|くじがあたる
+東|ひがし|ひがしへむかう
+答|こた|もんだいにこたえる
+頭|あたま|あたまをさげる
+同|おな|おなじいろ
+道|みち|みちをあるく
+読|よ|ほんをよむ
+内|うち|いえのうちがわ
+南|みなみ|みなみへいく
+肉|にく|にくをたべる
+馬|うま|うまがはしる
+売|う|やさいをうる
+買|か|おかしをかう
+麦|むぎ|むぎがそだつ
+半|はん|はんぶんにわける
+番|ばん|いちばんになる
+父|ちち|ちちとあそぶ
+風|かぜ|かぜがふく
+分|わ|ふたつにわける
+聞|き|おとをきく
+米|こめ|こめをたく
+歩|ある|みちをあるく
+母|はは|ははとでかける
+方|ほう|あちらのほうへいく
+北|きた|きたへむかう
+毎|まい|まいにちれんしゅうする
+妹|いもうと|いもうととあそぶ
+万|まん|いちまんえん
+明|あか|あかるいへや
+鳴|な|とりがなく
+毛|け|ねこのけ
+門|もん|もんをくぐる
+夜|よる|よるにほしをみる
+野|の|のはらをあるく
+友|とも|ともだちとあそぶ
+用|よう|ようじがある
+曜|よう|げつようびにいく
+来|く|あしたくる
+里|さと|さとにかえる
+理|り|りゆうをかんがえる
+話|はな|ともだちとはなす
+`;
+
+const original = raw.trim().split("\n").map(line => {
+  const [kanji, reading, sentence] = line.split("|");
+  return { kanji, reading, sentence };
+});
+
+let questions = [...original];
+let index = 0;
+let revealed = false;
+
+const $ = id => document.getElementById(id);
+
+function render() {
+  const q = questions[index];
+  const pos = q.sentence.indexOf(q.reading);
+  const box = $("question");
+
+  box.replaceChildren();
+
+  if (pos >= 0) {
+    box.append(
+      document.createTextNode(q.sentence.slice(0, pos))
+    );
+
+    const mark = document.createElement("span");
+    mark.className = "target";
+    mark.textContent = "（" + q.reading + "）";
+    box.append(mark);
+
+    box.append(
+      document.createTextNode(
+        q.sentence.slice(pos + q.reading.length)
+      )
+    );
+  } else {
+    box.textContent = q.sentence + "（" + q.reading + "）";
+  }
+
+  $("count").textContent =
+    `${index + 1} / ${questions.length} もん`;
+
+  $("progress").max = questions.length;
+  $("progress").value = index + 1;
+
+  $("answer").textContent =
+    revealed ? "せいかい： " + q.kanji : "";
+
+  $("show").disabled = revealed;
+  $("prev").disabled = index === 0;
+
+  $("next").textContent =
+    index === questions.length - 1
+      ? "さいしょへ ↻"
+      : "つぎへ →";
+}
+
+$("show").onclick = () => {
+  revealed = true;
+  render();
+};
+
+$("next").onclick = () => {
+  index = (index + 1) % questions.length;
+  revealed = false;
+  render();
+};
+
+$("prev").onclick = () => {
+  index = Math.max(0, index - 1);
+  revealed = false;
+  render();
+};
+
+$("reset").onclick = () => {
+  index = 0;
+  revealed = false;
+  render();
+};
+
+$("mode").onchange = () => {
+  questions = [...original];
+
+  if ($("mode").value === "random") {
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [questions[i], questions[j]] =
+        [questions[j], questions[i]];
+    }
+  }
+
+  index = 0;
+  revealed = false;
+  render();
+};
+
+render();
+
+</script>
+</body>
+</html>
